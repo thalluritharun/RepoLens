@@ -1,0 +1,225 @@
+{
+  "engine_version": "0.2.0",
+  "policy_version": "multi-ecosystem-v2",
+  "schema_version": "1",
+  "categories": {
+    "Documentation": 20,
+    "Environment": 20,
+    "Execution": 20,
+    "Data provenance": 15,
+    "Verification": 15,
+    "Traceability": 10
+  },
+  "rules": [
+    {
+      "id": "DOC01",
+      "category": "Documentation",
+      "weight": 4,
+      "title": "README present",
+      "criterion": "A nonempty root README is present. Missing or unreadable candidates are distinguished.",
+      "recommendation": "Add a nonempty README at the project root."
+    },
+    {
+      "id": "DOC02",
+      "category": "Documentation",
+      "weight": 6,
+      "title": "Project purpose documented",
+      "criterion": "Documentation contains an Overview/About/Purpose/Introduction heading or an explicit project-purpose sentence.",
+      "recommendation": "Describe the project goal in an Overview, About, or Purpose section."
+    },
+    {
+      "id": "DOC03",
+      "category": "Documentation",
+      "weight": 10,
+      "title": "Installation documented",
+      "criterion": "Documentation includes setup/installation/usage guidance or a recognized dependency-install/build command.",
+      "recommendation": "Document installation and setup steps."
+    },
+    {
+      "id": "ENV01",
+      "category": "Environment",
+      "weight": 5,
+      "title": "Dependency manifest present",
+      "criterion": "At least one recognized dependency or build manifest is present and nonempty. Presence does not validate its contents.",
+      "recommendation": "Declare dependencies or build setup using the manifest appropriate to the project ecosystem."
+    },
+    {
+      "id": "ENV02",
+      "category": "Environment",
+      "weight": 7,
+      "title": "Dependency versions constrained",
+      "criterion": "Every evaluable dependency in every detected manifest has a version constraint. Ranges earn credit; dynamic, unavailable, or unsupported declarations are unknown.",
+      "recommendation": "Declare tested version constraints for every supported dependency entry."
+    },
+    {
+      "id": "ENV03",
+      "category": "Environment",
+      "weight": 8,
+      "title": "Resolution artifacts or pinned environment",
+      "criterion": "Each detected project directory has a matching resolution artifact or exact direct-dependency pins. A lock in an unrelated directory does not cover another project. Ambiguous workspace coverage is unknown.",
+      "recommendation": "Include a package lockfile, resolution record, or exact dependency pins for each detected project; verify freshness separately."
+    },
+    {
+      "id": "RUN01",
+      "category": "Execution",
+      "weight": 8,
+      "title": "Execution command documented",
+      "criterion": "Documentation contains a supported build, run, preview, or usage command. The command is never executed.",
+      "recommendation": "Document the build, run, preview, or usage command appropriate to this project."
+    },
+    {
+      "id": "RUN02",
+      "category": "Execution",
+      "weight": 6,
+      "title": "Entry point resolves",
+      "criterion": "A documented command corresponds to an inventoried script, a declared package task, or a recognized native build manifest. Unsupported command forms may be missed.",
+      "recommendation": "Document a script, declared package task, or native build target present in the repository."
+    },
+    {
+      "id": "RUN03",
+      "category": "Execution",
+      "weight": 6,
+      "title": "Expected output documented",
+      "criterion": "Documentation describes expected/sample output, generated files, plots, or reports.",
+      "recommendation": "Describe expected output, generated files, or sample output."
+    },
+    {
+      "id": "DATA01",
+      "category": "Data provenance",
+      "weight": 5,
+      "title": "Dataset source documented",
+      "criterion": "When dataset usage is established, documentation identifies a dataset source URL, DOI, or recognized registry URL.",
+      "recommendation": "Document a dataset source URL, DOI, or dataset identifier."
+    },
+    {
+      "id": "DATA02",
+      "category": "Data provenance",
+      "weight": 5,
+      "title": "Data acquisition documented",
+      "criterion": "When dataset usage is established, documentation explains acquisition or generation.",
+      "recommendation": "Explain how to download, obtain, or generate the dataset."
+    },
+    {
+      "id": "DATA03",
+      "category": "Data provenance",
+      "weight": 5,
+      "title": "Data preparation documented",
+      "criterion": "When dataset usage is established, documentation explains preparation, preprocessing, or splitting.",
+      "recommendation": "Explain dataset preparation, preprocessing, or splitting."
+    },
+    {
+      "id": "TEST01",
+      "category": "Verification",
+      "weight": 5,
+      "title": "Test artifacts present",
+      "criterion": "The repository inventory includes ecosystem-neutral test/spec naming or source files in test directories. This does not establish that tests pass.",
+      "recommendation": "Include test or spec artifacts appropriate to the project ecosystem."
+    },
+    {
+      "id": "TEST02",
+      "category": "Verification",
+      "weight": 5,
+      "title": "Validation command documented",
+      "criterion": "Documentation includes a supported validation command, such as npm test, cargo test, go test, dotnet test, pytest, or ctest.",
+      "recommendation": "Document the command used to test, validate, or evaluate this project."
+    },
+    {
+      "id": "TEST03",
+      "category": "Verification",
+      "weight": 5,
+      "title": "Expected results documented",
+      "criterion": "Documentation records an expected metric/result, baseline, tolerance, or acceptance criterion.",
+      "recommendation": "Document a baseline, expected metric, tolerance, or acceptance criterion."
+    },
+    {
+      "id": "TRACE01",
+      "category": "Traceability",
+      "weight": 4,
+      "title": "License information present",
+      "criterion": "A nonempty root LICENSE or COPYING file is present. No legal license interpretation is performed.",
+      "recommendation": "Include a nonempty LICENSE or COPYING file."
+    },
+    {
+      "id": "TRACE02",
+      "category": "Traceability",
+      "weight": 3,
+      "title": "Attribution or citation documented",
+      "criterion": "Citation metadata, author/contributor files, or a citation/author/contributor/maintainer section is present.",
+      "recommendation": "Add citation metadata, author/contributor attribution, or maintainer information."
+    },
+    {
+      "id": "TRACE03",
+      "category": "Traceability",
+      "weight": 3,
+      "title": "Version history documented",
+      "criterion": "Documentation contains a changelog, release-notes heading, or version heading.",
+      "recommendation": "Include a changelog, release notes, or documented version."
+    }
+  ],
+  "states": [
+    {
+      "name": "PASS",
+      "meaning": "The stated evidence criterion was found. Its weight earns confirmed credit."
+    },
+    {
+      "name": "FAIL",
+      "meaning": "Inspection of the relevant scope supports a missing criterion. Its weight earns no credit."
+    },
+    {
+      "name": "UNKNOWN",
+      "meaning": "Evidence is unavailable, unsupported, ambiguous, or insufficient. No confirmed credit is earned; inspection coverage decreases."
+    },
+    {
+      "name": "NOT_APPLICABLE",
+      "meaning": "The rule does not apply under the documented profile or explicit evidence. Its weight is removed from the denominator."
+    }
+  ],
+  "pipeline": [
+    "Validate a public GitHub repository root URL, regardless of language or repository type.",
+    "Resolve the default branch to one immutable commit and inventory its files.",
+    "Detect ecosystem manifests, including nested projects, and fetch selected text blobs at that snapshot.",
+    "Apply 18 deterministic criteria, attach evidence, and calculate readiness plus inspection coverage.",
+    "Save a versioned report for this browser session and offer JSON/Markdown exports."
+  ],
+  "ecosystems": [
+    {
+      "level": "Bounded dependency parsing",
+      "names": "Python, JavaScript/TypeScript (package.json), Rust, Go, PHP, Dart/Flutter, Maven, .NET project files",
+      "detail": "Static declarations only. Conditional, inherited, remote, workspace, or dynamic dependencies may be unknown. No package manager is run."
+    },
+    {
+      "level": "Manifest recognition",
+      "names": "Ruby, Gradle, R, Swift, Julia, C/C++, Elixir, Haskell, Scala, Perl, Zig, Crystal, Erlang, Clojure and additional Python/JS formats",
+      "detail": "Manifest presence and matching resolution artifacts can be checked. Dependency-version parsing is explicitly unknown where unsupported."
+    },
+    {
+      "level": "Universal baseline",
+      "names": "All remaining languages, scripts, static sites, documentation, datasets, and mixed repositories",
+      "detail": "No language gate. Documentation, inventory, attribution, and evidence checks still run. Unrecognized dependency formats are not mistaken for missing Python requirements."
+    }
+  ],
+  "applicability": [
+    "Documentation/assets-only classification requires a complete inventory and readable selected documentation. Environment, execution, and executable-test checks are then inapplicable. This is a stated static profile, not proof about external resources.",
+    "A dataset reference or data-file signal enables data checks. Explicit no-external-data wording can exclude them; conflicting evidence is unknown. Other software without dataset evidence keeps data applicability unknown.",
+    "Supported manifests declaring no external dependencies exclude dependency-version and resolution checks. Explicit no-dependency documentation is accepted only when no contradictory manifest exists.",
+    "Nested manifests are evaluated together. An unsupported manifest can make an aggregate environment check unknown. An unrelated lockfile never grants credit to every package.",
+    "Unknown checks stay in the score denominator; they are never silently treated as passed or inapplicable."
+  ],
+  "limits": {
+    "candidate_files": 200,
+    "per_file_kib": 512,
+    "total_mib": 10,
+    "acquisition_seconds": 280,
+    "worker_seconds": 320,
+    "history_days": 30
+  },
+  "limitations": [
+    "This score measures static readiness signals, not successful installation, test execution, dataset accessibility, or reproduction of research results.",
+    "Documentation matching uses explicit patterns and can miss equivalent wording or reward superficial text. Confidence labels are qualitative detection judgments, not probabilities.",
+    "Lockfiles and checksum/resolution records are recognized by nonempty presence. Freshness, integrity, transitive closure, and consistency with manifests are not verified. Go go.sum is a checksum record, not an exact lock.",
+    "Rust bare versions and Go/NuGet minimum versions are constraints, not exact pins. Missing inherited versions, path dependencies, and workspace references can remain unknown.",
+    "Generated/vendor directories are excluded. Binary files, symlinks, submodules, and Git LFS targets are not followed. Size limits, timeouts, and truncated inventories are recorded.",
+    "Weights and the 80% provisional threshold are product choices awaiting corpus calibration. Severity does not change weights. Overlapping evidence can support distinct criteria.",
+    "Reports retain their original engine and policy versions. Old Python-only reports are not rescored automatically; submit a new scan to use this policy."
+  ]
+}

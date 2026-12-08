@@ -1,0 +1,234 @@
+# ReproLens – Cloud-Native Research Reproducibility Auditor
+
+## 1. Main Project Idea
+
+**ReproLens** is a cloud-based web application that analyzes public GitHub repositories to determine how easily another developer, student, or researcher can understand, set up, and reproduce the project.
+
+Many open-source and research projects contain working code but lack proper documentation, installation instructions, dependency versions, dataset information, or testing procedures. This makes reproducing their results difficult.
+
+ReproLens solves this problem by automatically scanning a GitHub repository, identifying reproducibility issues, calculating a **Reproducibility Readiness Score (0–100)**, and generating a detailed, evidence-backed audit report with suggestions for improvement.
+
+The application supports two analysis modes: **Rule-Based Mode (Free, No AI API Key Required)** and **AI-Powered Mode (User-Provided API Key Required)**.
+
+The goal is to make research projects more transparent, reproducible, maintainable, and easier to evaluate.
+
+## 2. Technology Stack
+
+**Frontend:**
+- Next.js and React.js – Interactive web application and dashboard.
+- TypeScript / JavaScript – Frontend functionality.
+- Tailwind CSS – Responsive, modern interface.
+- Recharts – Visualizing audit scores and comparisons.
+
+**Backend:**
+- Python – Core analysis and processing.
+- FastAPI – REST API and backend services.
+- Custom Python Rule Engine – Deterministic repository analysis.
+- GitHub REST API – Accessing public repositories and their files.
+- Redis with a background job worker – Asynchronous repository scanning.
+
+**Database and Cloud:**
+- PostgreSQL – Storing scan history, findings, scores, and reports.
+- Cloud deployment – Hosting the frontend, API, and analysis workers.
+- Optional object storage – Storing exported audit reports.
+
+**AI Integration:**
+- Adaption Labs API – Optional AI-powered explanations and recommendations.
+- User-provided API key – Enables AI Mode.
+- Modular AI integration – Potential support for additional compatible providers.
+
+**Development Tools:**
+- Git and GitHub – Version control.
+- Docker – Containerization and deployment.
+- Pytest – Automated backend testing.
+
+## 3. Main Features
+
+### Feature 1: Two Analysis Modes
+
+Users can switch between two modes through a toggle on the dashboard.
+
+**Mode A – Rule-Based Analysis (Default)**
+
+- Completely functional without an AI API key.
+- Uses a custom Python rule engine to evaluate repositories.
+- Performs predefined reproducibility checks.
+- Identifies missing files, documentation issues, incomplete dependencies, and other problems.
+- Generates readiness scores and evidence-backed findings.
+- Provides predefined, actionable recommendations.
+- Supports report generation and export.
+
+**Mode B – AI-Powered Analysis**
+
+- Requires the user to enter their own AI API key.
+- Performs the same deterministic checks as Rule-Based Mode.
+- Uses AI to provide more detailed explanations of identified problems.
+- Generates contextual suggestions to improve documentation and repository structure.
+- Helps users understand why an issue affects reproducibility.
+- Can suggest README improvements, dependency documentation, and testing strategies.
+- Generates enhanced, human-readable audit summaries.
+
+**Important:** Both modes use the same evidence-based scoring system. AI improves the explanations and recommendations but cannot independently change verified findings or manipulate the readiness score.
+
+User API keys must be handled securely, never exposed in logs or reports, and should not be permanently stored by default.
+
+### Feature 2: GitHub Repository Scanner
+
+Users enter a public GitHub repository URL.
+
+ReproLens automatically:
+- Validates the URL.
+- Retrieves repository metadata.
+- Identifies the repository's programming language and structure.
+- Fetches selected files using the GitHub REST API.
+- Analyzes README files, dependencies, configurations, documentation, and tests.
+- Records the exact Git commit being analyzed.
+
+The initial version focuses primarily on Python-based research and machine-learning repositories.
+
+### Feature 3: Automated Reproducibility Checks
+
+The rule engine evaluates six categories:
+
+1. **Documentation (20 points):** README quality, project overview, and installation instructions.
+2. **Environment (20 points):** Dependency files, version specifications, and environment setup.
+3. **Execution Instructions (20 points):** Commands to run the project and expected outputs.
+4. **Data Provenance (15 points):** Dataset sources, accessibility, and documentation.
+5. **Verification (15 points):** Tests, validation procedures, and reproducible results.
+6. **Traceability (10 points):** Licensing, citation information, and repository traceability.
+
+The total produces a readiness score out of 100, with adjustments for checks that are not applicable or cannot be evaluated.
+
+### Feature 4: Detailed Audit Dashboard
+
+After analysis, users receive an interactive dashboard displaying:
+
+- Overall Reproducibility Readiness Score.
+- Category-wise scores and progress bars.
+- Total checks performed.
+- Number of detected issues.
+- Issues categorized by severity (High, Medium, Low).
+- Detailed explanations of each finding.
+- Links to affected files and relevant line numbers.
+- Confidence levels and recommended improvements.
+
+### Feature 5: Evidence-Based Issue Detection
+
+Every identified issue includes:
+
+- Unique rule ID.
+- Issue description.
+- Severity and confidence level.
+- Affected file or missing requirement.
+- Supporting evidence.
+- Recommended solution.
+
+For example:
+
+**Issue:** Dependency versions are not specified.
+
+**Evidence:** `requirements.txt`
+
+**Severity:** High
+
+**Recommendation:** Specify tested dependency versions to make environment recreation more reliable.
+
+This makes audit results transparent and verifiable rather than relying on unexplained AI judgments.
+
+### Feature 6: Before-and-After Repository Comparison
+
+Users can compare scans of different commits from the same repository to evaluate improvements.
+
+The system can display:
+- Previous readiness score.
+- Updated readiness score.
+- Resolved issues.
+- Newly detected issues.
+- Improvements across audit categories.
+
+This is an optional enhancement beyond the initial MVP.
+
+### Feature 7: Report Generation and Export
+
+Users can generate downloadable audit reports containing:
+
+- Repository details and commit information.
+- Overall readiness score.
+- Category-wise analysis.
+- Complete findings.
+- Evidence references.
+- Recommended fixes.
+- Audit methodology and limitations.
+
+Supported export formats:
+- JSON – Structured, machine-readable reports.
+- Markdown – Readable reports suitable for GitHub and project documentation.
+
+### Feature 8: Scan History
+
+The application maintains records of previous repository scans.
+
+Users can revisit earlier reports, view audit results for specific commits, and track improvements over time.
+
+Each report is associated with its repository commit and rule-engine version.
+
+### Feature 9: Asynchronous Cloud Processing
+
+Repository scans run as background jobs rather than blocking the website.
+
+The dashboard displays live processing stages:
+
+1. Submitted
+2. Validating
+3. Fetching repository files
+4. Analyzing
+5. Generating report
+6. Completed
+
+The system handles GitHub rate limits, invalid URLs, unsupported repositories, and processing failures with appropriate error messages.
+
+### Feature 10: Secure, Read-Only Analysis
+
+ReproLens performs static analysis of public repository files without executing untrusted project code.
+
+The system:
+- Does not require GitHub write access.
+- Does not modify scanned repositories.
+- Restricts file sizes and supported inputs.
+- Protects sensitive information.
+- Prevents repository content from being treated as instructions to the AI.
+- Keeps AI API credentials separate from audit reports.
+
+## 4. Overall Application Workflow
+
+**Step 1:** User opens the ReproLens web application.
+
+**Step 2:** User enters a public GitHub repository URL.
+
+**Step 3:** User selects an analysis mode:
+- Rule-Based Mode → No AI API key required.
+- AI Mode → User enters their own API key.
+
+**Step 4:** The backend retrieves the repository structure and selected files.
+
+**Step 5:** The Python rule engine evaluates reproducibility criteria.
+
+**Step 6:** If AI Mode is enabled, the system sends sanitized, structured findings to the selected AI service for enhanced explanations.
+
+**Step 7:** The application calculates the readiness score and generates an evidence-backed report.
+
+**Step 8:** Users view findings, explore recommended fixes, and export the report.
+
+**Step 9:** Users can improve their repository and run another scan to compare results.
+
+## 5. Project's Unique Value
+
+ReproLens combines **cloud computing, research reproducibility auditing, deterministic static analysis, and optional generative AI** into one platform.
+
+Unlike a generic AI repository analyzer, its core functionality does not depend on an LLM. Every finding is tied to an identifiable rule and supporting repository evidence.
+
+Users who do not have an API key can still access the main auditing functionality, while users who enable AI Mode receive additional contextual explanations and improvement suggestions.
+
+The project is designed for research students, developers, open-source maintainers, and hackathon evaluators who want to assess and improve the reproducibility readiness of GitHub projects.
+
+**Final objective:** Build a cloud-native, accessible, transparent, and evidence-driven repository auditing platform that helps transform publicly available research code into projects that are easier for others to understand, reproduce, and maintain.

@@ -1,0 +1,186 @@
+RepoLens — Feature analysis
+Date: 2026-11-23
+Status: Planning only; no application has been implemented.
+Source: FEATURE_LIST_ORIGINAL.txt, preserved unchanged.
+Naming: The request says RepoLens; the specification says ReproLens. This folder
+uses RepoLens. Settle the product name before branding or deployment.
+
+ASSESSMENT
+
+The concept has a clear core: explain how ready a Python research repository is
+for reproduction using inspectable evidence. Deterministic scoring, commit-bound
+reports, and useful operation without AI are the strongest design decisions.
+The ten features form a coherent product, but delivering all of them together
+would combine an analysis engine, cloud job system, dashboard, and AI integration.
+Build and validate the analysis engine first.
+
+Static inspection can assess documented readiness. It cannot establish that a
+project installs, its datasets remain accessible, its tests pass, or its reported
+results reproduce. Keep that distinction visible in the dashboard and exports.
+File presence alone should never be presented as proof of reproducibility.
+
+FEATURE-BY-FEATURE REVIEW
+
+1. Two modes — Keep the shared deterministic engine. Ship rule-based analysis
+   first, then add AI enrichment. AI failure must leave the base report usable.
+   Store AI explanations separately from authoritative findings and scores.
+2. Scanner — Essential. Initially accept public GitHub repository root URLs and
+   Python projects. Resolve a commit once and retrieve every analyzed file from
+   that same commit. Specify unsupported inputs and monorepo behavior.
+3. Checks — The main engineering and evaluation work. Define individual rules,
+   weights, applicability, evidence, and failure conditions before the UI.
+4. Dashboard — Essential, but start with score, coverage, category breakdown,
+   findings, evidence links, and exports. Additional charts can follow.
+5. Evidence — Essential and tightly coupled to the engine. A missing file needs
+   a record of the searched scope; it cannot have an invented source line.
+6. Comparison — Correctly deferred. Compare matching rule versions and scan
+   policies; otherwise label results incomparable or rerun both snapshots.
+7. Exports — Keep JSON and Markdown in the MVP, generated from one report model.
+   Include schema version, commit, rule version, limitations, and coverage.
+8. History — Keep retrievable reports in the MVP. Personal history requires an
+   ownership/session decision; public source code does not imply public reports
+   or AI conversations. Defer accounts and long-term history if unnecessary.
+9. Background jobs — Appropriate for the hosted version. Include failed,
+   timed-out, and partial outcomes as well as the happy-path stages. Polling is
+   sufficient initially; progress stages do not require streaming infrastructure.
+10. Read-only security — A foundational requirement from the first scanner.
+    Never execute repository scripts, install its dependencies, or run its tests.
+
+SCORING CONTRACT TO DEFINE BEFORE IMPLEMENTATION
+
+The proposed category weights total 100: documentation 20, environment 20,
+execution 20, data 15, verification 15, traceability 10. Treat these as initial
+product choices requiring calibration, not a validated scientific metric.
+
+Give each rule one of four states:
+- PASS: the defined evidence criterion was met.
+- FAIL: enough evidence was inspected to establish the criterion was unmet.
+- UNKNOWN: inspection was incomplete or the supported parser could not decide.
+- NOT_APPLICABLE: an explicit applicability rule excludes the check, with reason.
+
+Suggested initial scoring policy: give rules fixed weights summing to their
+category weight. Remove only NOT_APPLICABLE weights from the denominator.
+Let A be applicable weight, P passed weight, and U unknown weight.
+Display a conservative readiness score of 100 * P / A, coverage of
+100 * (A - U) / A, and an uncertainty interval from 100 * P / A to
+100 * (P + U) / A. Unknown earns no confirmed credit but is not called a failure.
+If A is zero, show 'not scorable'. If coverage is below a published threshold,
+label the score provisional and suppress any definitive readiness label.
+
+Example: A=100, P=60, failed weight=20, U=20 gives score 60, coverage 80%, and
+possible interval 60–80. Silently excluding unknowns would instead show 75 and
+hide the incomplete inspection. Agree on the policy before presenting rankings.
+
+Severity describes impact; confidence describes certainty of detection. Neither
+should silently alter point weights. Use explained confidence labels initially,
+not arbitrary probabilities. Avoid penalizing the same missing evidence twice.
+
+INITIAL RULE CANDIDATES
+
+Start with a small versioned catalog, approximately 12–18 rules:
+- Documentation: README present; project purpose; setup instructions detected.
+- Environment: supported dependency manifest; version constraints; lockfile or
+  environment specification. Distinguish declared ranges from exact resolution.
+- Execution: runnable command documented; entry point referenced; expected output
+  described. Presence is evidence of documentation, not successful execution.
+- Data: source identifier and acquisition/preparation instructions when relevant.
+  Do not treat absent dataset documentation as proof that datasets are irrelevant.
+- Verification: test artifacts; documented validation command; expected metric
+  or result with tolerance where appropriate. Do not claim tests were run.
+- Traceability: license information and citation/release references where relevant.
+  Capturing the scan commit is scanner metadata, not credit earned by the repo.
+
+Each rule needs an ID, version, category, weight, applicability predicate,
+supported formats, evaluation logic, evidence shape, recommendation, and fixtures.
+Support an explicitly bounded subset of requirements.txt, pyproject.toml, and
+environment.yml syntax first. Report unsupported syntax as unknown.
+
+ARCHITECTURE AND DATA FLOW
+
+Proposed flow using the supplied stack:
+Next.js UI -> FastAPI -> durable scan record -> Redis-backed worker ->
+commit-pinned fetcher -> pure Python rule engine -> score/report -> PostgreSQL.
+The UI polls the API for state and retrieves the completed report. Optional AI
+enrichment runs after the base report is saved, with a separate completion state.
+An enqueue failure must be recoverable; reconcile jobs that remain queued without
+a corresponding worker task. Keep retries bounded and processing idempotent.
+
+Separate the fetcher from rules so fixture files can exercise the engine offline.
+The engine should accept a snapshot and emit structured results without requiring
+GitHub, a database, Redis, or an AI provider. Exports consume that same report.
+
+Core entities:
+- Scan: ID, repository identity, commit SHA, engine/rule/config versions, state,
+  timestamps, fetch manifest, completeness, errors, and report ownership.
+- Rule result: rule ID, status, weight, category, severity, confidence, evidence,
+  explanation, and recommended action.
+- Evidence: path, blob identifier, optional line range, short excerpt, and
+  commit-bound source URL; missing requirements include searched scope instead.
+- Report: schema version, score, coverage, categories, all results, limitations.
+- Enrichment: report ID, provider/model identifier, status, generated text.
+  Credentials are never fields in these durable entities.
+
+Cache deterministic reports by repository + commit + rule version + configuration
+and fetch policy. Do not mix users' AI output into a shared report cache.
+Object storage is optional for the initial text exports; add it only when needed.
+
+MISSING REQUIREMENTS AND EDGE CASES
+
+- Define maximum files, per-file bytes, total bytes, scan time, retries, and queue
+  capacity. Record skipped paths and truncated trees rather than claiming absence.
+- Handle empty/deleted repositories, changed default branches, binary files,
+  unsupported encodings, nested project roots, submodules, and large-file pointers.
+- Scope initial acquisition to GitHub API endpoints derived from validated owner
+  and repository identifiers. Do not follow arbitrary README or dataset URLs.
+- Parse structured data safely; escape Markdown/HTML in the dashboard and exports.
+  Repository text must never become executable instructions or trusted markup.
+- Define retention, deletion, access to scan IDs, anonymous usage limits, and
+  whether reports are private by default. Random IDs alone are not authorization.
+- Define AI input minimization, visible external-data disclosure, output limits,
+  timeouts, and key lifetime. Avoid storing keys in browser persistence, logs,
+  job payloads, reports, or the main database. A separate request-scoped enrichment
+  call is simpler initially; asynchronous enrichment needs a secret-lifecycle design.
+- Treat repository text as untrusted AI data. Schema validation and removal of
+  tool/action permissions constrain impact; prompting alone cannot guarantee that
+  content never influences the model. AI cannot write to scoring fields.
+- Adaption Labs integration remains unverified: confirm the intended provider,
+  official API contract, supported models, and data handling before implementation.
+  This analysis does not assert provider compatibility or current service limits.
+
+DELIVERY ORDER AND ACCEPTANCE CRITERIA
+
+Milestone 1 — Engine and methodology
+Define the rule catalog, scoring policy, report schema, and local fixtures. Produce
+a JSON report from a local snapshot. Identical inputs and versions must produce
+identical findings and scores (excluding operational timestamps).
+
+Milestone 2 — Repository acquisition
+Fetch one immutable commit with explicit limits and a completeness manifest.
+Verify evidence lines match fetched bytes. Simulate fetch failures and prove they
+produce unknown results instead of false missing-file findings.
+
+Milestone 3 — Hosted rule-based MVP
+Add API, durable jobs, persistence, dashboard, and JSON/Markdown downloads. Verify
+worker retries do not create contradictory reports, failed jobs terminate clearly,
+and the exported report agrees with the dashboard. No AI key is needed anywhere.
+
+Milestone 4 — Optional AI mode
+Implement the verified provider adapter and transient key handling. Check that
+malformed output, provider failure, and hostile source text cannot change the base
+score or verified findings; confirm credentials are absent from logs and storage.
+
+Milestone 5 — Comparison and expanded history
+Add stable finding identities and same-methodology comparisons. Do not call a
+finding resolved merely because the corresponding file became unavailable.
+
+Before claiming useful accuracy, evaluate a small manually reviewed corpus of
+diverse Python research repositories and synthetic edge cases. Track false
+positives and false negatives per rule, inspection coverage, and scan latency.
+File-presence heuristics should be described as heuristics until evaluated.
+
+NEXT CONCRETE STEP
+
+Agree on the working name, then specify the initial rule catalog and report schema.
+The recommended first implementation is the standalone engine with fixtures,
+followed by GitHub acquisition and the dashboard. The supplied list is sufficient
+to start that design; account policy and AI-provider details can be settled later.

@@ -1,0 +1,170 @@
+:root {
+  --ui-water-fill-top:#fff7da;
+  --ui-water-fill-bottom:#ead6ad;
+  --ui-water-text:var(--espresso);
+  --ui-water-edge:rgb(113 54 0 / .3);
+  --ui-water-rim:rgb(255 255 255 / .95);
+  --ui-water-hover:rgb(255 255 255 / .28);
+  --ui-water-drop:0 7px 16px -10px rgb(113 54 0 / .35),0 1px 2px rgb(56 36 13 / .15);
+  --ui-water-highlight:var(--cream);
+  --ui-water-shade:var(--espresso);
+  --ui-water-glow:var(--burnt-orange);
+  --gloss-surface:linear-gradient(145deg,#fffceee8 0%,#faf2dde6 46%,#fffcedeb 100%);
+  --gloss-nav:linear-gradient(165deg,#fff7da 0%,#faf4dfdf 44%,#f3e8cae0 100%);
+  --gloss-border:var(--line);
+  --gloss-shadow:inset 0 1px 0 rgb(255 255 255 / .85),0 6px 24px rgb(56 36 13 / .06);
+}
+:root[data-theme="dark"] {
+  --ui-water-fill-top:#45311f;
+  --ui-water-fill-bottom:#342416;
+  --ui-water-text:var(--cream);
+  --ui-water-edge:rgb(217 179 130 / .32);
+  --ui-water-rim:rgb(253 228 180 / .38);
+  --ui-water-hover:rgb(253 230 185 / .09);
+  --ui-water-drop:0 7px 18px -11px #000c,0 2px 3px #0004;
+  --ui-water-highlight:var(--cream);
+  --ui-water-shade:#1e150e;
+  --ui-water-glow:var(--accent);
+  --gloss-surface:linear-gradient(135deg,#45311fea 0%,#38240de8 40%,#332212ed 91%);
+  --gloss-nav:linear-gradient(165deg,#342619eb 0%,#2c2014e8 52%,#2a1d11eb 100%);
+  --gloss-border:var(--line);
+  --gloss-shadow:inset 0 1px 0 rgb(253 251 212 / .1),0 7px 22px rgb(0 0 0 / .12);
+}
+.shell .sidebar,.shell .topbar {
+  background:var(--gloss-nav);
+  border-color:var(--gloss-border);
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .38);
+}
+[data-theme] .shell .main-shell main :is(.scan-box,.history-panel,.start-panel,.ai-panel,.installation-guide,.chart-surface,.stat,.readiness,.findings,.categories) {
+  background-image:var(--gloss-surface);
+  border:1px solid var(--gloss-border);
+  border-radius:18px;
+  box-shadow:var(--gloss-shadow);
+  backdrop-filter:blur(18px);
+}
+.shell .sidebar .brand-symbol {
+  display:block;
+  width:40px;
+  height:40px;
+  padding:2px;
+  background:white;
+  border:1px solid rgb(255 255 255 / .8);
+  border-radius:10px;
+  box-shadow:0 4px 15px rgb(56 36 13 / .16);
+}
+.shell .sidebar .avatar {
+  background:linear-gradient(155deg,var(--burnt-orange),var(--walnut) 85%);
+  color:var(--cream);
+  border:1px solid #b16a28;
+  box-shadow:inset 0 1px 0 #fdfbd478;
+}
+.shell .sidebar .privacy-card {
+  background:var(--gloss-surface);
+  border:1px solid var(--gloss-border);
+  box-shadow:var(--gloss-shadow);
+}
+.shell .sidebar .privacy-card svg,.shell .history-row>svg { color:var(--ui-water-text); }
+.shell .topbar .mode { color:var(--muted); }
+.shell .sidebar .recent.current,.shell .sidebar .recent:hover {
+  background:var(--gloss-surface);
+  box-shadow:inset 2px 0 0 var(--burnt-orange);
+}
+.shell .sidebar nav { gap:8px; }
+.ui-water-btn.water-nav {
+  --wb-h:42px;
+  --wb-font:.86rem;
+  justify-content:flex-start;
+  width:100%;
+  padding:0 13px;
+}
+.water-nav .ui-water-btn__label { width:100%;gap:10px; }
+.water-nav .nav-count {
+  margin-left:auto;
+  padding:2px 5px;
+  font-size:.7rem;
+  color:inherit;
+}
+.water-nav[aria-current="page"],.water-action {
+  --ui-water-fill-top:var(--action);
+  --ui-water-fill-bottom:var(--walnut);
+  --ui-water-text:var(--cream);
+  --ui-water-rim:#fdfbd478;
+}
+:root[data-theme="dark"] :is(.water-nav[aria-current="page"],.water-action) {
+  --ui-water-fill-top:var(--action);
+  --ui-water-fill-bottom:var(--walnut);
+  --ui-water-text:var(--cream);
+}
+.ui-water-btn.water-small { --wb-h:38px;--wb-px:13px;--wb-font:.82rem;--wb-icon:16px; }
+.ui-water-btn.water-icon[data-shape="circle"] { --wb-h:40px;--wb-icon:18px; }
+.shell .exports button.ui-water-btn,.reader-actions button.ui-water-btn {
+  background:transparent;
+  border:0;
+  color:var(--ui-water-text);
+  padding:0 var(--wb-px);
+  border-radius:var(--wb-radius);
+  line-height:1;
+}
+.reader-actions .ui-water-btn[data-shape="circle"] { padding:0; }
+.reader-actions button.ui-water-btn:hover,.shell .exports button.ui-water-btn:hover { background:transparent; }
+.review-hero .water-small {
+  --ui-water-fill-top:#fff7da;
+  --ui-water-fill-bottom:#ead6ad;
+  --ui-water-text:var(--espresso);
+}
+.installation-guide .guide-command {
+  background:var(--espresso);
+  color:var(--cream);
+  border:1px solid var(--walnut);
+}
+.installation-guide .guide-command code {
+  background:transparent;
+  color:inherit;
+  font-family:ui-monospace,Consolas,monospace;
+  font-size:.88rem;
+  line-height:1.5;
+  padding:0;
+  min-width:0;
+  white-space:pre-wrap;
+}
+.installation-guide .guide-command button { color:inherit;min-width:32px;min-height:32px; }
+.installation-guide .guide-command small:empty { display:none; }
+[data-theme="dark"] body {
+  background:radial-gradient(ellipse 60% 200px at 65% -100px,#573318,transparent),var(--paper);
+}
+[data-theme="dark"] .shell .sidebar .avatar {
+  background:linear-gradient(150deg,var(--inset),#342416);
+  color:var(--cream);
+  border-color:var(--line);
+}
+[data-theme="dark"] .installation-guide .guide-command {
+  background:var(--paper);
+  color:var(--cream);
+  border-color:var(--line);
+}
+[data-theme="dark"] .review-hero :is(.hero-kicker,p) { color:#f4e8cb; }
+[data-theme="dark"] .audit-mode input { accent-color:var(--accent); }
+[data-theme="dark"] .ai-reader {
+  background:rgb(56 36 13 / .92);
+  box-shadow:0 32px 110px rgb(0 0 0 / .42);
+  backdrop-filter:blur(24px);
+}
+@media(max-width:760px) {
+  .shell .sidebar nav { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px; }
+  .ui-water-btn.water-nav { justify-content:center;--wb-h:39px;--wb-icon:15px;--wb-font:.73rem;padding-inline:4px;min-width:0; }
+  .water-nav .ui-water-btn__label { justify-content:center;gap:5px; }
+  .water-nav .nav-count { display:none; }
+}
+@media(max-width:640px) {
+  .reader-actions .reader-full-toggle .ui-water-btn__body,
+  .reader-actions .reader-full-toggle .ui-water-btn__surface { display:block; }
+  .reader-actions .reader-full-toggle .ui-water-btn__label { display:inline-flex; }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .shell .sidebar,.shell .topbar,
+  [data-theme] .shell .main-shell main :is(.scan-box,.history-panel,.start-panel,.ai-panel,.installation-guide,.chart-surface,.stat,.readiness,.findings,.categories),
+  .ai-reader { background:var(--surface);background-image:none;backdrop-filter:none; }
+}
+@media(forced-colors:active) {
+  .shell .ui-water-btn,.reader-actions .ui-water-btn,.installation-guide .guide-command { border:1px solid ButtonText; }
+}

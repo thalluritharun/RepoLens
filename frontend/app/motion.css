@@ -1,0 +1,45 @@
+/* The shell arrives first, followed by panel surfaces, then their content. */
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-enter :is(.sidebar .brand,.topbar,.sidebar nav,.sidebar-history,.privacy-card,.session,.page-heading) {
+    animation: dashboard-enter 450ms cubic-bezier(.18,.72,.26,1) both;
+  }
+  .dashboard-enter .sidebar nav {animation-delay:70ms}
+  .dashboard-enter .page-heading {animation-delay:150ms}
+  .dashboard-enter :is(.sidebar-history,.privacy-card,.session) {animation-delay:230ms}
+  .dashboard-enter main > :is(section,.report-heading) {
+    animation: dashboard-enter 450ms cubic-bezier(.18,.72,.26,1) 240ms both;
+  }
+  .dashboard-enter main > section:nth-of-type(n+2) {animation-delay:360ms}
+  .dashboard-enter :is(.scan-box,.start-panel,.library-preview,.history-panel) > * {
+    animation: dashboard-ink 500ms ease-out 420ms both;
+  }
+  .dashboard-enter .overview-grid article {animation:dashboard-ink 450ms ease-out 520ms both}
+  .dashboard-enter .overview-grid article:nth-child(2) {animation-delay:590ms}
+  .dashboard-enter .overview-grid article:nth-child(3) {animation-delay:660ms}
+  .dashboard-enter :focus-within {animation-duration:1ms;animation-delay:0ms}
+
+  .theme-reveal::view-transition-group(root) {animation:none}
+  .theme-reveal::view-transition-old(root),
+  .theme-reveal::view-transition-new(root) {animation:none;mix-blend-mode:normal}
+  .theme-reveal::view-transition-old(root) {z-index:0}
+  .theme-reveal::view-transition-new(root) {
+    z-index:1;
+    animation: theme-spread 650ms cubic-bezier(.39,.03,.24,1) both;
+  }
+}
+@keyframes dashboard-enter {
+  from {opacity:0;transform:translateY(9px)}
+  to {opacity:1;transform:none}
+}
+@keyframes dashboard-ink {
+  from {opacity:0;transform:translateY(4px);filter:blur(2px)}
+  to {opacity:1;transform:none;filter:none}
+}
+@keyframes theme-spread {
+  from {clip-path:circle(0 at var(--reveal-x) var(--reveal-y))}
+  to {clip-path:circle(var(--reveal-radius) at var(--reveal-x) var(--reveal-y))}
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-reveal::view-transition-group(root),.theme-reveal::view-transition-old(root),.theme-reveal::view-transition-new(root) {animation:none}
+}
+

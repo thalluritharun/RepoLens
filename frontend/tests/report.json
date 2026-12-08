@@ -1,0 +1,451 @@
+{
+  "schema_version": "1",
+  "engine_version": "0.2.0",
+  "policy_version": "multi-ecosystem-v2",
+  "repository": "example/research-demo",
+  "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "profile": {
+    "kind": "software",
+    "ecosystems": [
+      "Python"
+    ],
+    "manifests": [
+      "requirements.txt"
+    ],
+    "analysis_scope": "Repository-wide static signals; bounded parsing of recognized manifests, including nested projects.",
+    "has_data_files": false,
+    "dependency_parsers": [
+      {
+        "path": "requirements.txt",
+        "ecosystem": "Python",
+        "complete": true,
+        "note": ""
+      }
+    ]
+  },
+  "score": 85.0,
+  "coverage": 100.0,
+  "possible_max": 85.0,
+  "provisional": false,
+  "categories": {
+    "Documentation": {
+      "score": 100.0,
+      "coverage": 100.0,
+      "possible_max": 100.0,
+      "provisional": false
+    },
+    "Environment": {
+      "score": 25.0,
+      "coverage": 100.0,
+      "possible_max": 25.0,
+      "provisional": false
+    },
+    "Execution": {
+      "score": 100.0,
+      "coverage": 100.0,
+      "possible_max": 100.0,
+      "provisional": false
+    },
+    "Data provenance": {
+      "score": 100.0,
+      "coverage": 100.0,
+      "possible_max": 100.0,
+      "provisional": false
+    },
+    "Verification": {
+      "score": 100.0,
+      "coverage": 100.0,
+      "possible_max": 100.0,
+      "provisional": false
+    },
+    "Traceability": {
+      "score": 100.0,
+      "coverage": 100.0,
+      "possible_max": 100.0,
+      "provisional": false
+    }
+  },
+  "results": [
+    {
+      "rule_id": "DOC01",
+      "category": "Documentation",
+      "weight": 4,
+      "title": "README present",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "High",
+      "confidence_reason": "File presence is a static signal; its behavior was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 1,
+          "excerpt": "<img src=x onerror=\"window.pwned=true\">",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L1"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "DOC02",
+      "category": "Documentation",
+      "weight": 6,
+      "title": "Project purpose documented",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 1,
+          "excerpt": "# Overview",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L1"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "DOC03",
+      "category": "Documentation",
+      "weight": 10,
+      "title": "Installation documented",
+      "status": "PASS",
+      "severity": "High",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 3,
+          "excerpt": "## Installation",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L3"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "ENV01",
+      "category": "Environment",
+      "weight": 5,
+      "title": "Dependency manifest present",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "High",
+      "confidence_reason": "File presence is a static signal; its behavior was not verified.",
+      "evidence": [
+        {
+          "path": "requirements.txt",
+          "line": 1,
+          "excerpt": "numpy==2.0.0",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/requirements.txt#L1"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "ENV02",
+      "category": "Environment",
+      "weight": 7,
+      "title": "Dependency versions constrained",
+      "status": "FAIL",
+      "severity": "High",
+      "confidence": "High",
+      "confidence_reason": "Static version constraints inspected across all recognized manifests; dependency resolution was not attempted.",
+      "evidence": [
+        {
+          "path": "requirements.txt",
+          "line": 2,
+          "excerpt": "pandas",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/requirements.txt#L2"
+        }
+      ],
+      "recommendation": "Declare tested version constraints for every supported dependency entry.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "ENV03",
+      "category": "Environment",
+      "weight": 8,
+      "title": "Resolution artifacts or pinned environment",
+      "status": "FAIL",
+      "severity": "High",
+      "confidence": "High",
+      "confidence_reason": "A detected project has no local resolution artifact and its direct dependencies are not all exactly pinned.",
+      "evidence": [],
+      "recommendation": "Include a package lockfile, resolution record, or exact dependency pins for each detected project; verify freshness separately.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "RUN01",
+      "category": "Execution",
+      "weight": 8,
+      "title": "Execution command documented",
+      "status": "PASS",
+      "severity": "High",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 5,
+          "excerpt": "python train.py",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L5"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "RUN02",
+      "category": "Execution",
+      "weight": 6,
+      "title": "Entry point resolves",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "High",
+      "confidence_reason": "A documented command corresponds to an inventoried script, declared package task, or native build target; it was not executed.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 5,
+          "excerpt": "python train.py",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L5"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "RUN03",
+      "category": "Execution",
+      "weight": 6,
+      "title": "Expected output documented",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 6,
+          "excerpt": "Expected output: a model file.",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L6"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "DATA01",
+      "category": "Data provenance",
+      "weight": 5,
+      "title": "Dataset source documented",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 7,
+          "excerpt": "Dataset source: https://example.org/dataset",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L7"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "DATA02",
+      "category": "Data provenance",
+      "weight": 5,
+      "title": "Data acquisition documented",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 8,
+          "excerpt": "Download the dataset.",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L8"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "DATA03",
+      "category": "Data provenance",
+      "weight": 5,
+      "title": "Data preparation documented",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 9,
+          "excerpt": "Preprocess the dataset.",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L9"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "TEST01",
+      "category": "Verification",
+      "weight": 5,
+      "title": "Test artifacts present",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "High",
+      "confidence_reason": "File presence is a static signal; its behavior was not verified.",
+      "evidence": [
+        {
+          "path": "tests/test_train.py",
+          "line": 1,
+          "excerpt": "# Test presence is inspected; tests are not executed.",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/tests/test_train.py#L1"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "TEST02",
+      "category": "Verification",
+      "weight": 5,
+      "title": "Validation command documented",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 10,
+          "excerpt": "pytest",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L10"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "TEST03",
+      "category": "Verification",
+      "weight": 5,
+      "title": "Expected results documented",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 11,
+          "excerpt": "Expected accuracy: 90 percent, tolerance 1 percent.",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L11"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "TRACE01",
+      "category": "Traceability",
+      "weight": 4,
+      "title": "License information present",
+      "status": "PASS",
+      "severity": "Medium",
+      "confidence": "High",
+      "confidence_reason": "File presence is a static signal; its behavior was not verified.",
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "line": 1,
+          "excerpt": "MIT",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/LICENSE#L1"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "TRACE02",
+      "category": "Traceability",
+      "weight": 3,
+      "title": "Attribution or citation documented",
+      "status": "PASS",
+      "severity": "Low",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 12,
+          "excerpt": "## Citation",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L12"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    },
+    {
+      "rule_id": "TRACE03",
+      "category": "Traceability",
+      "weight": 3,
+      "title": "Version history documented",
+      "status": "PASS",
+      "severity": "Low",
+      "confidence": "Moderate",
+      "confidence_reason": "A documented text pattern matched; semantic correctness was not verified.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "line": 14,
+          "excerpt": "## Version 1.0",
+          "blob": null,
+          "url": "https://github.com/example/research-demo/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md#L14"
+        }
+      ],
+      "recommendation": "Criterion detected. Keep this evidence current as the project changes.",
+      "searched_scope": "Repository-wide documentation and recognized manifests, including nested projects; generated/vendor folders excluded; file/time limits apply."
+    }
+  ],
+  "manifest": {
+    "tree_complete": true,
+    "files_inspected": 5,
+    "paths_discovered": 5,
+    "skipped": {}
+  },
+  "limitations": [
+    "Static readiness signals only: code, tests, installation, data access, and research results were not executed or verified.",
+    "All repository languages are accepted. Dependency parsing is bounded; unsupported formats are unknown. Documentation patterns can miss equivalent wording.",
+    "Weights and the 80% provisional threshold are product choices, not a validated scientific metric."
+  ]
+}

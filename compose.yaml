@@ -1,0 +1,79 @@
+name: repolens
+x-backend: &backend
+  build: ./backend
+  environment: &backend-env
+    DATABASE_URL: postgresql+psycopg://repolens:${POSTGRES_PASSWORD:-repolens-local-only}@postgres:5432/repolens
+    REDIS_URL: redis://redis:6379/0
+    GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: repolens
+      POSTGRES_DB: repolens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-repolens-local-only}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U repolens']
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, 'yes']
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      REPOLENS_AI_PROVIDER: ${REPOLENS_AI_PROVIDER:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      REPOLENS_AI_MODEL: ${REPOLENS_AI_MODEL:-gpt-4.1-mini}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      retries: 10
+  worker:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      REPOLENS_AI_PROVIDER: ${REPOLENS_AI_PROVIDER:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      REPOLENS_AI_MODEL: ${REPOLENS_AI_MODEL:-gpt-4.1-mini}
+    depends_on:
+      api:
+        condition: service_healthy
+    command: [rq, worker, scans, --url, 'redis://redis:6379/0']
+  maintenance:
+    <<: *backend
+    depends_on:
+      api:
+        condition: service_healthy
+    command: [python, -m, repolens.maintenance]
+  web:
+    build: ./frontend
+    ports: ['127.0.0.1:3000:3000']
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  postgres-data:
+  redis-data:
