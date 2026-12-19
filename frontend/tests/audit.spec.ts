@@ -94,7 +94,10 @@ test('null scores and history render without mojibake',async({page})=>{
  await page.goto('/');await page.getByLabel('GitHub repository URL').fill('https://github.com/example/research-demo');
  await page.getByRole('button',{name:/^(Audit repository|Run AI-assisted audit)$/}).click();
  await expect(page.getByRole('heading',{name:'Findings & evidence'})).toBeVisible();
- await expect(page.locator('.score-ring strong')).toHaveText('N/A');
+ const benchmark=page.getByRole('region',{name:'Reproducibility readiness'});
+ await expect(benchmark.getByRole('heading',{name:'Unscored'})).toBeVisible();
+ await expect(benchmark.getByText('N/A',{exact:true})).toBeVisible();
+ await expect(benchmark.locator('[aria-current]')).toHaveCount(0);
  await expect(page.locator('.category').first()).toContainText('N/A');
  expect(await page.locator('body').innerText()).not.toMatch(/[\u00e2][\u20ac]|\u00c2\u00b7|\ufffd/);
  await page.getByRole('button',{name:/Scan history/}).click();
@@ -133,14 +136,34 @@ test('AI review adds explanations to the matching check',async({page})=>{
  await page.getByLabel('GitHub repository URL').fill('https://github.com/example/research-demo');
  await page.getByRole('button',{name:/^(Audit repository|Run AI-assisted audit)$/}).click();
  await expect(page.getByText(previousError)).toBeVisible();
+ const shortcut=page.getByRole('link',{name:'Open installation guide'});
+ await expect(shortcut).toHaveCount(0);
  await page.getByRole('button',{name:'Generate AI review',exact:true}).click();
  await expect(page.getByRole('status')).toContainText('Preparing your review');
  await expect(page.getByText(previousError)).toHaveCount(0);
  finishReview();
+ await expect(shortcut).toBeVisible();
+ for (const width of [390,1280]) {
+  await page.setViewportSize({width,height:800});
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await expect(shortcut).toBeInViewport({ratio:1});
+  await shortcut.focus();
+  await page.keyboard.press('Enter');
+  const heading=page.locator('#installation-guide-heading');
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport({ratio:1});
+ }
  const viewReport=page.getByRole('button',{name:'View AI report'});
  await viewReport.click();
  const reader=page.getByRole('dialog');
+ const readerShortcut=reader.getByRole('button',{name:'Installation guide',exact:true});
+ await expect(readerShortcut).toBeInViewport();
+ await readerShortcut.click();
+ await expect(reader.locator('#reader-guide-heading')).toBeFocused();
+ await expect(reader.locator('#reader-guide-heading')).toBeInViewport();
+ await reader.getByRole('button',{name:'Overview',exact:true}).click();
  await expect(reader.getByRole('heading',{name:'At a glance'})).toBeVisible();
+ await expect(reader.getByRole('region',{name:'Reproducibility readiness'}).getByRole('heading',{name:'Excellent'})).toBeVisible();
  await expect(reader.getByRole('heading',{name:'What to fix first'})).toBeVisible();
  await expect(reader.locator('.reader-check')).toHaveCount(report.results.length);
  const check=reader.locator('.reader-check').filter({has:page.locator('summary',{hasText:'Are dependency versions specified?'})});
@@ -260,3 +283,33 @@ test('dashboard entrance and theme reveal respect motion preferences',async({pag
  await expect(page.locator('html')).not.toHaveAttribute('data-test-animations',/dashboard-enter|theme-spread/);
  await expect(toggle).toHaveAttribute('aria-pressed','false');
 });
+
+for (const [score, coverage, maximum, label] of [
+  [0, 100, 0, 'Getting started'], [20, 60, 60, 'Early progress'],
+  [69.9, 100, 69.9, 'Taking shape'], [70, 100, 70, 'Great work'],
+  [79.9, 100, 79.9, 'Great work'], [80, 100, 80, 'Excellent'],
+  [100, 100, 100, 'Excellent'], [0, 0, 100, 'Awaiting evidence'],
+] as const) {
+  test(`readiness benchmark at ${score} points and ${coverage}% coverage`, async ({page}) => {
+    const fixture = {...report, score, coverage, possible_max: maximum, provisional: coverage < 80};
+    await page.route('**/api/scans/fixture-scan', route => route.fulfill({json: {
+      id: 'fixture-scan', repository: report.repository, status: 'completed', created: 1700000000, score, report: fixture,
+    }}));
+    await page.goto('/');
+    await page.getByLabel('GitHub repository URL').fill('https://github.com/example/research-demo');
+    await page.getByRole('button', {name: 'Audit repository'}).click();
+    const card = page.getByRole('region', {name: 'Reproducibility readiness'});
+    await expect(card.getByRole('heading', {name: label, exact: true})).toBeVisible();
+    if (coverage < 80) {
+      await expect(card.getByText('Provisional', {exact: true})).toBeVisible();
+      await expect(card.getByText(`${score}–${maximum}`, {exact: true})).toBeVisible();
+    }
+    await card.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(card.getByRole('listitem')).toHaveCount(5);
+    const active = card.locator('li[aria-current="true"]');
+    if (coverage === 0) await expect(active).toHaveCount(0);
+    else await expect(active).toContainText(label);
+    if (score === 79.9) await expect(card.getByText('0.1 points')).toBeVisible();
+  });
+}

@@ -1,7 +1,8 @@
 "use client";
 import {useEffect, useRef, useState} from 'react';
-import {ChevronDown, Download, FileJson, Maximize, Minimize, X} from 'lucide-react';
+import {BookOpen, ChevronDown, Download, FileJson, Maximize, Minimize, X} from 'lucide-react';
 import {WaterRippleButton} from '../components/ui/waterripplebutton';
+import ScoreBenchmark from './ScoreBenchmark';
 import {InstallationGuide} from './ReportDashboard';
 import type {AiReview, AuditReport} from './audit-types';
 
@@ -114,19 +115,21 @@ export default function AiReportDialog({report, review, scanId, names, onClose}:
           </section>
           <div className="reader-body">
             <nav className="reader-nav" aria-label="Report contents">
+              {review.installation_guide && <button type="button" className="guide-shortcut"
+                aria-controls="reader-guide" onClick={() => jumpTo('reader-guide')}>
+                <BookOpen size={18} aria-hidden="true"/>Installation guide
+              </button>}
               <button type="button" onClick={() => jumpTo('reader-overview')}>Overview</button>
               <button type="button" onClick={() => jumpTo('reader-criteria')}>Audit checks</button>
-              {review.installation_guide && <button type="button" onClick={() => jumpTo('reader-guide')}>Installation guide</button>}
             </nav>
             <div className="reader-sections">
               <section id="reader-overview" className="reader-overview">
                 <h3 tabIndex={-1}>At a glance</h3>
+                <ScoreBenchmark {...report}/>
                 <dl className="reader-metrics">
-                  <div><dt>Readiness score</dt><dd>{report.score ?? 'N/A'}{report.score !== null && <small> / 100</small>}</dd></div>
                   <div><dt>Inspection coverage</dt><dd>{report.coverage ?? 'N/A'}{report.coverage !== null && '%'}</dd></div>
                   <div><dt>Checks to address</dt><dd>{fixes.length}<small> / {report.results.length}</small></dd></div>
                 </dl>
-                {report.provisional && <p className="reader-provisional">This score is provisional. Check the unverified findings before drawing conclusions.</p>}
                 {priorities.length > 0 && (
                   <div className="reader-priorities">
                     <h4>What to fix first</h4>

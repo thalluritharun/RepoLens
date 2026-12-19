@@ -31,7 +31,7 @@ function CopyCommand({command}:{command:string}) {
 export function InstallationGuide({guide,commit,id="installation-guide"}:{guide:Guide;commit:string;id?:string}) {
   const hasInferredSteps = guide.steps.some(step=>step.origin==='inferred');
   return <section className="installation-guide" id={id}>
-    <div className="report-section-title"><ListChecks aria-hidden="true"/><h2 tabIndex={-1}>Installation guide</h2></div>
+    <div className="report-section-title"><ListChecks aria-hidden="true"/><h2 id={id + "-heading"} tabIndex={-1}>Installation guide</h2></div>
     <p className="guide-intro">Setup for commit <code>{commit.slice(0,7)}</code>. {hasInferredSteps
       ? 'Inferred commands are suggested from the project’s tooling and configuration. Review them before running.'
       : 'Open the source links for the file behind each step.'}</p>

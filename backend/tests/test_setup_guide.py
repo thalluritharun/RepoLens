@@ -77,7 +77,10 @@ def test_install_steps_require_snapshot_sources_even_for_a_passing_report(monkey
         ai.generate(report)
 
 
-def test_gemini_native_review_retries_a_connection_failure(monkeypatch):
+@pytest.mark.parametrize('first_failure', ['connection', 'unavailable'])
+def test_gemini_native_review_retries_a_transient_failure(monkeypatch, first_failure):
+    waits = []
+    monkeypatch.setattr(ai, 'sleep', waits.append)
     monkeypatch.setenv('REPOLENS_AI_PROVIDER', 'gemini')
     monkeypatch.setenv('GEMINI_API_KEY', 'fixture-key')
     monkeypatch.setenv('GEMINI_MODEL', 'models/gemini-3.5-flash')
@@ -93,7 +96,9 @@ def test_gemini_native_review_retries_a_connection_failure(monkeypatch):
         assert config['thinkingConfig']['thinkingLevel'] == 'MINIMAL'
         assert 'demo/native' in json['contents'][0]['parts'][0]['text']
         if len(attempts) == 1:
-            raise httpx.ConnectTimeout('fixture')
+            if first_failure == 'connection':
+                raise httpx.ConnectTimeout('fixture')
+            return httpx.Response(503, request=httpx.Request('POST', url), headers={'Retry-After': '3'})
         findings_schema = config['responseJsonSchema']['properties']['findings']
         assert findings_schema['required'] == ['DOC01']
         parts = [{'thought': True, 'text': 'ignored'},
@@ -107,6 +112,7 @@ def test_gemini_native_review_retries_a_connection_failure(monkeypatch):
                    recommendation='Document setup.', evidence=[])
     result = ai.generate(dict(repository='demo/native', commit='abc', results=[finding]))
     assert len(attempts) == 2
+    assert waits == ([3] if first_failure == 'unavailable' else [])
     assert result['model'] == 'gemini-3.5-flash'
     assert result['findings'][0]['rule_id'] == 'DOC01'
     assert result['installation_guide']['gaps'] == ['No setup evidence.']
@@ -134,3 +140,33 @@ def test_gemini_reports_failures_without_repeating_generation(monkeypatch, failu
         ai.generate(dict(repository='demo/native', commit='abc', results=[]))
     assert len(calls) == 1
 
+
+@pytest.mark.parametrize(('retry_after', 'response_time', 'calls_expected'), [
+    (None, 1, 2),
+    ('invalid', 1, 2),
+    ('Thu, 01 Jan 1970 00:00:03 GMT', 1, 2),
+    ('120', 1, 1),
+    ('2', 68, 1),
+])
+def test_gemini_unavailable_preserves_manual_retry(monkeypatch, retry_after, response_time, calls_expected):
+    monkeypatch.setenv('REPOLENS_AI_PROVIDER', 'gemini')
+    calls, waits = [], []
+    monkeypatch.setattr(ai, 'monotonic', lambda: sum(calls) + sum(waits))
+    monkeypatch.setattr(ai, 'time', lambda: 0)
+    monkeypatch.setattr(ai, 'sleep', waits.append)
+
+    def provider(url, **options):
+        calls.append(response_time)
+        headers = {'Retry-After': retry_after} if retry_after else {}
+        return httpx.Response(503, request=httpx.Request('POST', url), headers=headers)
+
+    monkeypatch.setattr(ai.httpx, 'post', provider)
+    with pytest.raises(ai.ReviewError, match='Gemini is temporarily unavailable .*Your scan is saved'):
+        ai.generate(dict(repository='demo/native', commit='abc', results=[]))
+    assert len(calls) == calls_expected
+    assert len(waits) == calls_expected - 1
+    if waits:
+        if retry_after and retry_after.endswith('GMT'):
+            assert waits == [3]
+        else:
+            assert 1 <= waits[0] <= 2

@@ -2,7 +2,10 @@
 import json
 import logging
 import os
+from email.utils import parsedate_to_datetime
 from pathlib import PurePosixPath
+from random import uniform
+from time import monotonic, sleep, time
 from typing import Literal
 from urllib.parse import quote
 
@@ -72,6 +75,9 @@ def generate(report):
             404: f'{provider} could not find the model. Check {model_name}.',
             429: f'{provider} reached a usage limit. Check the quota for your API project before retrying.',
         }
+        if gemini_enabled() and status == 503:
+            messages[503] = ('Gemini is temporarily unavailable (HTTP 503). Your scan is saved. '
+                             'Use Generate AI review on this report to try again later.')
         if gemini_enabled() and status == 400:
             try:
                 details = exc.response.json()['error']['details']
@@ -88,6 +94,21 @@ def generate(report):
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         log.warning('%s review response could not be validated: %s', provider, type(exc).__name__)
         raise ReviewError('The AI response was incomplete or did not match the audit checks. Retry the review.') from None
+
+
+def gemini_retry_delay(retry_after):
+    value = (retry_after or '').strip()
+    # Retry-After can specify seconds or an HTTP date.
+    if value.isascii() and value.isdecimal():
+        return float(value)
+    if value:
+        try:
+            requested = parsedate_to_datetime(value)
+            if requested.tzinfo is not None:
+                return max(0, requested.timestamp() - time())
+        except (ValueError, TypeError, OverflowError, OSError):
+            pass
+    return uniform(1, 2)
 
 
 def gemini_review(context, instructions):
@@ -122,14 +143,23 @@ def gemini_review(context, instructions):
         'contents': [{'role': 'user', 'parts': [{'text': json.dumps(context, ensure_ascii=True)}]}],
         'generationConfig': config,
     }
+    # Leave headroom inside the web proxy's 95-second timeout, including a retry.
+    deadline = monotonic() + 85
     for attempt in range(2):
+        read_timeout = max(1, min(70, deadline - monotonic() - 15))
         try:
             response = httpx.post(url, headers={'x-goog-api-key': api_key()}, json=payload,
-                                  timeout=httpx.Timeout(70, connect=5, write=5, pool=5))
-            break
+                                  timeout=httpx.Timeout(read_timeout, connect=5, write=5, pool=5))
         except (httpx.ConnectError, httpx.ConnectTimeout):
             if attempt:
                 raise
+            continue
+        if response.status_code != 503 or attempt:
+            break
+        delay = gemini_retry_delay(response.headers.get('Retry-After'))
+        if delay > 8 or deadline - monotonic() < delay + 20:
+            break
+        sleep(delay)
     response.raise_for_status()
     candidate = response.json()['candidates'][0]
     if candidate.get('finishReason') != 'STOP':

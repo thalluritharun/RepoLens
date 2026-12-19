@@ -1,0 +1,142 @@
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 2.35fr) minmax(170px, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+.card {
+  min-width: 0;
+  padding: clamp(18px, 2.6vw, 32px);
+  color: var(--ink);
+  background: var(--gloss-surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--gloss-shadow);
+  container-type: inline-size;
+}
+.overview > .card { grid-row: span 2; }
+.header, .header > span, .current, .guide summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header { justify-content: space-between; flex-wrap: wrap; }
+.header > span:first-child {
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 650;
+  letter-spacing: .04em;
+}
+.flag {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--ink);
+  font-size: .72rem;
+}
+.verdict {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(16px, 3cqi, 28px);
+  margin: 20px 0;
+}
+.number {
+  padding-right: clamp(16px, 3cqi, 28px);
+  border-right: 1px solid var(--line);
+  font-size: clamp(2.75rem, 10cqi, 4.6rem);
+  font-weight: 550;
+  line-height: 1.03;
+  letter-spacing: -.065em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.number small {
+  color: var(--muted);
+  font-size: .86rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.rating { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.rating span { color: var(--muted); font-size: .76rem; white-space: nowrap; }
+.verdict h3 {
+  margin: 0;
+  font: 500 clamp(1.65rem, 5cqi, 2.35rem)/1.12 Georgia, serif;
+  letter-spacing: -.035em;
+}
+.verdict p, .guide p, .uncertainty, .milestone {
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+.verdict p { max-width: 60ch; margin: 6px 0 0; }
+.ruler { position: relative; height: 38px; margin: 8px 3px 0; padding-top: 4px; }
+.track { display: flex; height: 8px; border-radius: 10px; overflow: hidden; }
+.track i + i { border-left: 2px solid var(--surface); }
+.clay { background: #aa665a; }
+.copper { background: #c58a58; }
+.gold { background: #c4a359; }
+.sage { background: #82966a; }
+.pine { background: #3a7664; }
+.marker {
+  position: absolute;
+  top: 0;
+  width: 5px;
+  height: 16px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.ruler small {
+  position: absolute;
+  top: 17px;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: .71rem;
+  font-variant-numeric: tabular-nums;
+}
+.ruler small:first-of-type { transform: none; }
+.ruler small:last-child { transform: translateX(-100%); }
+.milestone, .uncertainty { margin: 4px 0; }
+.milestone strong, .uncertainty strong { color: var(--ink); }
+.guide { margin-top: 14px; border-top: 1px solid var(--line); }
+.guide summary {
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 8px 2px;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: .83rem;
+  font-weight: 650;
+  list-style: none;
+}
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.guide[open] summary svg { transform: rotate(180deg); }
+.guide p { margin: 0 0 8px; }
+.guide ul { list-style: none; padding: 0; margin: 0; }
+.guide li {
+  display: grid;
+  grid-template-columns: clamp(6.5rem, 26%, 10rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  font-size: .8rem;
+}
+.guide li[aria-current] { background: var(--inset); border-radius: 6px; font-weight: 650; }
+.range { color: var(--muted); font-variant-numeric: tabular-nums; }
+.current { gap: 3px; font-size: .72rem; }
+@container (max-width: 395px) {
+  .verdict { grid-template-columns: 1fr; gap: 10px; }
+  .number { padding: 0; border: 0; }
+}
+@media (max-width: 1050px) {
+  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview > .card { grid-column: 1 / -1; grid-row: auto; }
+}
+@media (forced-colors: active) {
+  .track { border: 1px solid CanvasText; }
+  .track i + i { border-left-color: CanvasText; }
+  .marker { background: Highlight; forced-color-adjust: none; }
+}
